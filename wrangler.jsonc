@@ -1,0 +1,50 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "garmin-mcp",
+	"main": "src/worker.ts",
+	"compatibility_date": "2026-11-01",
+	// global_fetch_strictly_public: required by the OAuth library before it will fetch a client's
+	// metadata document (SSRF protection).
+	"compatibility_flags": [
+		"global_fetch_strictly_public"
+	],
+	"workers_dev": true,
+	// Versioned preview URLs would be extra public hostnames serving the same data.
+	"preview_urls": false,
+	// Ids filled in by wrangler on the first deploy. They are identifiers, not secrets.
+	"kv_namespaces": [
+		{
+			"binding": "OAUTH_KV",
+			"id": "a2fc4baa1b5c4a2e9bb3c41d5e35a32b"
+		},
+		{
+			"binding": "CACHE",
+			"id": "7aa75bac772c4e96b0cb9abc7373fca5"
+		}
+	],
+	// Guards the passphrase form. Counted per Cloudflare location.
+	"ratelimits": [
+		{
+			"name": "AUTH_LIMITER",
+			"namespace_id": "1001",
+			"simple": {
+				"limit": 5,
+				"period": 60
+			}
+		}
+	],
+	"vars": {
+		"TIMEZONE": "Europe/Madrid",
+		// Coefficients for the TRIMP estimate: "male" or "female".
+		"TRIMP_SEX": "male",
+		// YYYY-MM-DD the Garmin key expires. Tools start warning 14 days before.
+		"GARMIN_KEY_EXPIRES": "2027-12-13",
+		// Domains whose published OAuth clients may connect.
+		"ALLOWED_CLIENT_HOSTS": "claude.ai,claude.com,anthropic.com",
+		// "true" opens dynamic client registration. Leave off unless a client cannot use CIMD.
+		"ALLOW_DCR": "false"
+	},
+	"observability": {
+		"enabled": true
+	}
+}

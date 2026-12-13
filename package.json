@@ -1,0 +1,44 @@
+{
+  "name": "garmin-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Personal remote MCP server for my own Garmin data (Garmin Connect Personal API) on Cloudflare Workers",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "pnpm typecheck && pnpm lint && pnpm test",
+    "e2e": "vitest run --config e2e/vitest.config.ts",
+    "live-check": "esbuild scripts/live-check.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.wrangler/tmp/live-check.mjs && node .wrangler/tmp/live-check.mjs",
+    "smoke": "scripts/smoke.sh",
+    "ship": "pnpm check && wrangler deploy",
+    "lint": "biome lint"
+  },
+  "dependencies": {
+    "@cloudflare/workers-oauth-provider": "1.4.2",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@cloudflare/workers-types": "5.20261207.1",
+    "@types/node": "22.20.8",
+    "esbuild": "0.28.2",
+    "typescript": "6.0.3",
+    "vitest": "4.1.12",
+    "wrangler": "4.172.1"
+  },
+  "packageManager": "pnpm@10.2.1",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "workerd"
+    ]
+  }
+}
